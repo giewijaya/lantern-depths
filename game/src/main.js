@@ -121,7 +121,7 @@ function setupLevel(level) {
     gems, gemsTaken: 0, flasks, traps, shades,
     explored: new Set(), visible: new Set(), path: [],
     time: 0, moves: 0, hearts: 3, oil: 100, invuln: 0, shake: 0,
-    particles: [], floaters: [], stars: 0, loseReason: '',
+    particles: [], floaters: [], stars: 0, loseReason: '', scoreAtStart: state.score,
   });
   updateVisibility();
   announce(`${config.theme.sub}: ${config.theme.name}. Find ${config.needsKey ? 'the brass key, then ' : ''}the exit gate.`);
@@ -169,7 +169,10 @@ function tryStep(dx, dy) {
   if (p.px !== p.tx || p.py !== p.ty) return false;
   const cell = state.maze.at(p.x, p.y);
   const dir = DIRS.find((d) => d.dx === dx && d.dy === dy);
-  if (!dir || cell.walls[dir.wall]) { sfx.bump(); return false; }
+  if (!dir || cell.walls[dir.wall]) {
+    if (!state.bumpAt || performance.now() - state.bumpAt > 220) { sfx.bump(); state.bumpAt = performance.now(); }
+    return false;
+  }
   p.tx = p.x + dx;
   p.ty = p.y + dy;
   if (dx !== 0) p.facing = dx;
@@ -393,9 +396,10 @@ window.addEventListener('keydown', (e) => {
     else if (state.screen === 'paused') state.screen = 'playing';
   }
   if (e.code === 'KeyR' && (state.screen === 'playing' || state.screen === 'paused')) {
+    state.score = state.scoreAtStart;
     setupLevel(state.level);
     state.screen = 'playing';
-    banner('DEPTH RESET — THE MAZE SHIFTS');
+    banner('DEPTH RESET — SCORE RESTORED TO ENTRY');
   }
   if (e.code === 'KeyM') banner(toggleMute() ? 'SOUND OFF' : 'SOUND ON', 1.4);
 });
@@ -404,6 +408,7 @@ window.addEventListener('keyup', (e) => {
   if (e.code === 'ShiftLeft' || e.code === 'ShiftRight') state.sprint = false;
 });
 
+window.addEventListener('blur', () => { state.keys.clear(); state.sprint = false; });
 canvas.addEventListener('pointerdown', (e) => {
   initAudio();
   if (state.screen !== 'playing') { if (state.screen !== 'paused') startRun(); return; }
@@ -415,7 +420,8 @@ canvas.addEventListener('pointerdown', (e) => {
   const cx = Math.floor((vx - g.ox) / g.cell);
   const cy = Math.floor((vy - g.oy) / g.cell);
   if (cx < 0 || cy < 0 || cx >= state.maze.cols || cy >= state.maze.rows) return;
-  const path = findPath(state.maze, state.player.x, state.player.y, cx, cy);
+  if (!state.explored.has(cy * state.maze.cols + cx)) { banner('UNEXPLORED — WALK THERE TO MAP IT', 1.6); return; }
+  const path = findPath(state.maze, state.player.tx, state.player.ty, cx, cy);
   if (path) {
     state.path = path;
     burst(cx, cy, '#ffd76a', 8);

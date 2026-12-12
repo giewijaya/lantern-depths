@@ -41,7 +41,7 @@ export function levelConfig(level) {
     cols: Math.min(13 + level * 2 + beyond, 31),
     rows: Math.min(9 + level + Math.floor(beyond / 2), 19),
     shades: Math.min(1 + Math.floor(level * 0.9), 7),
-    shadeSpeed: 1.55 + level * 0.16,        // cells per second when hunting
+    shadeSpeed: 2.5 + level * 0.28,        // cells per second when hunting
     traps: 2 + level * 2,
     gems: 5 + level,
     oilDrain: 0.55 + level * 0.09,          // lantern oil per second

@@ -545,13 +545,13 @@ function drawSidePanel(ctx, state, now) {
   for (const [glyph, color, label] of legend) {
     text(ctx, glyph, x + 8, oy, { size: 15, color, align: 'center' });
     text(ctx, label, x + 28, oy, { size: 14.5, color: '#d9cfb2' });
-    oy += 23;
+    oy += 21;
   }
 
-  oy += 10;
+  oy += 6;
   text(ctx, 'CONTROLS', x, oy, { size: 12, color: '#a89a76', font: '800' });
   oy += 24;
-  for (const line of ['WASD / arrows — move', 'Click a corridor — walk there', 'Shift — sprint (burns oil)', 'R restart · P pause · M mute']) {
+  for (const line of ['WASD / arrows — move', 'Click explored floor — walk there', 'Shift — sprint (burns oil)', 'R restart · P pause · M mute']) {
     text(ctx, line, x, oy, { size: 14.5, color: '#d9cfb2' });
     oy += 23;
   }
